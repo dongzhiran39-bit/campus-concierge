@@ -1,0 +1,83 @@
+{
+  "brand": "Campus Events Board Assistant",
+  "networks": [
+    {
+      "name": "campus_events",
+      "front_man": "events_assistant",
+      "hocon": "./campus_events.network.json",
+      "description": "Explore fictional Harborview University student life with your own AI provider.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "Which events are international-friendly?",
+        "Find Culture events on 2027-01-27.",
+        "Save the Coast & Campus Walk for later.",
+        "Register me for Hello, Harborview! on 2027-01-22.",
+        "Ask Campus Concierge about vegetarian dining.",
+        "Can you sell me a concert ticket?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://[::1]:8090"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only allowed partner sites after visitor consent; page-local actions otherwise."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "campus_events",
+    "front_man": "events_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#245446"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "campus_events",
+        "front_man": "events_assistant",
+        "aliases": [
+          "campus_events",
+          "events_assistant"
+        ],
+        "url": "campus_events"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_events_state",
+      "search_events",
+      "save_event",
+      "remove_saved_event",
+      "register_event"
+    ]
+  }
+}

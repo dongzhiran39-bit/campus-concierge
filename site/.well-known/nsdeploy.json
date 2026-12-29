@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "campus_concierge",
+      "front_man": "campus_assistant",
+      "aliases": [
+        "campus_concierge",
+        "campus_assistant"
+      ],
+      "url": "campus_concierge"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

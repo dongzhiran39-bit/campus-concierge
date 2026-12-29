@@ -1,0 +1,86 @@
+{
+  "brand": "Campus Concierge Assistant",
+  "networks": [
+    {
+      "name": "campus_concierge",
+      "front_man": "campus_assistant",
+      "hocon": "./campus_concierge.network.json",
+      "description": "Explore fictional Harborview University student life with your own AI provider.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "Find 3-credit electives that do not overlap CS201.",
+        "Explain the prerequisites for CS201.",
+        "What vegetarian food is available today?",
+        "Add ART110 to my semester draft.",
+        "Build a draft with ART110 and COM140, then lock it.",
+        "Ask Campus Events about Culture events on 2027-01-27.",
+        "Can you pay my tuition?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://[::1]:8091"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only allowed partner sites after visitor consent; page-local actions otherwise."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "campus_concierge",
+    "front_man": "campus_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#245446"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "campus_concierge",
+        "front_man": "campus_assistant",
+        "aliases": [
+          "campus_concierge",
+          "campus_assistant"
+        ],
+        "url": "campus_concierge"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_campus_state",
+      "search_courses",
+      "check_prerequisites",
+      "get_dining_menu",
+      "add_course_to_plan",
+      "remove_course_from_plan",
+      "submit_plan"
+    ]
+  }
+}

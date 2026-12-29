@@ -1,0 +1,5 @@
+import {searchEvents,publicState} from '../data.js';
+export function registerActions(actions){
+actions.register({...{"name": "get_events_state", "effect": "read", "description": "Read only public event listings and public policies, with no visitor saved events or registrations.", "inputSchema": {"type": "object", "properties": {}, "required": [], "additionalProperties": false}, "availability": "bridge", "callerOrigins": ["http://[::1]:8090"]},execute:publicState});
+actions.register({...{"name": "search_events", "effect": "read", "description": "Read only public event listings and public policies, with no visitor saved events or registrations.", "inputSchema": {"type": "object", "properties": {"date": {"type": "string", "format": "date"}, "category": {"type": "string", "enum": ["Welcome", "Outdoors", "Culture", "Creative", "Learning"]}, "internationalOnly": {"type": "boolean"}}, "required": [], "additionalProperties": false}, "availability": "bridge", "callerOrigins": ["http://[::1]:8090"]},execute:searchEvents});
+}
