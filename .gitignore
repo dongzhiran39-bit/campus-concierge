@@ -23,3 +23,7 @@ build/
 __pycache__/
 *.log
 .DS_Store
+
+.build-spec/
+
+.netlify/

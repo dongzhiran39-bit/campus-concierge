@@ -10,6 +10,7 @@
         "agentified-website"
       ],
       "sample_queries": [
+        "Ask Campus Events for Global Table on 2027-01-27, then find vegetarian dining and classes around it.",
         "Find 3-credit electives that do not overlap CS201.",
         "Explain the prerequisites for CS201.",
         "What vegetarian food is available today?",
@@ -21,9 +22,9 @@
     }
   ],
   "llm_router": {
-    "base_url": "https://api.otari.ai/api/v1",
+    "base_url": "https://openrouter.ai/api/v1",
     "mock": false,
-    "byok_router": "https://api.otari.ai/api/v1"
+    "byok_router": "https://openrouter.ai/api/v1"
   },
   "allowed_peers": [
     "http://[::1]:8091"
@@ -80,7 +81,8 @@
       "get_dining_menu",
       "add_course_to_plan",
       "remove_course_from_plan",
-      "submit_plan"
+      "submit_plan",
+      "get_first_week_context"
     ]
   }
 }

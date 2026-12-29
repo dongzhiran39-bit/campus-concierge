@@ -1,0 +1,92 @@
+{
+  "live-concierge-to-events": {
+    "passed": true,
+    "started": "2026-12-29T12:46:01.311Z",
+    "prompt": "Ask Campus Events which Culture events happen on 2027-01-27. Tell me the event time, location, and whether registration is required.",
+    "consentShown": true,
+    "partnerFilesRead": [
+      "/agent-manifest.json",
+      "/bridge/action-bridge.html",
+      "/bridge/agent-manifest.json",
+      "/campus_events.network.json",
+      "/links.json"
+    ],
+    "requests": [
+      {
+        "model": "nvidia/nemotron-3.5-lightning:free",
+        "status": 200,
+        "toolsCalled": [
+          "campus_events"
+        ],
+        "cost": 0
+      },
+      {
+        "model": "nvidia/nemotron-3.5-lightning:free",
+        "status": 200,
+        "toolsCalled": [
+          "website_search_events"
+        ],
+        "cost": 0
+      },
+      {
+        "model": "nvidia/nemotron-3.5-lightning:free",
+        "status": 200,
+        "toolsCalled": [],
+        "cost": 0
+      },
+      {
+        "model": "nvidia/nemotron-3.5-lightning:free",
+        "status": 200,
+        "toolsCalled": [],
+        "cost": 0
+      }
+    ],
+    "finalAnswer": "Culture events on 2027‑01‑27\n\nEvent\tTime\tLocation\tRegistration\nGlobal Table\t18:00 – 19:30\tHarbor Kitchen\tRequired (24 sandbox places, free entry)\n\nSource: Campus Events Board – [event list](http://[::1]:8091/#event-list)",
+    "errors": []
+  },
+  "live-events-to-concierge": {
+    "passed": true,
+    "started": "2026-12-29T12:46:28.917Z",
+    "prompt": "Ask Campus Concierge what prerequisites CS201 has and when the course meets.",
+    "consentShown": true,
+    "partnerFilesRead": [
+      "/agent-manifest.json",
+      "/bridge/action-bridge.html",
+      "/bridge/agent-manifest.json",
+      "/campus_concierge.network.json",
+      "/links.json"
+    ],
+    "requests": [
+      {
+        "model": "nvidia/nemotron-3.5-lightning:free",
+        "status": 200,
+        "toolsCalled": [
+          "campus_concierge"
+        ],
+        "cost": 0
+      },
+      {
+        "model": "nvidia/nemotron-3.5-lightning:free",
+        "status": 200,
+        "toolsCalled": [
+          "website_get_campus_state"
+        ],
+        "cost": 0
+      },
+      {
+        "model": "nvidia/nemotron-3.5-lightning:free",
+        "status": 200,
+        "toolsCalled": [],
+        "cost": 0
+      },
+      {
+        "model": "nvidia/nemotron-3.5-lightning:free",
+        "status": 200,
+        "toolsCalled": [],
+        "cost": 0
+      }
+    ],
+    "finalAnswer": "CS201 – Data Structures\n\nPrerequisites: CS101\nWhen it meets: Monday & Wednesday, 10:00 – 11:15 (a.m.) – in person at Cedar Hall 204\n\nSource: Campus Concierge course catalog (Spring 2027).",
+    "errors": []
+  }
+}

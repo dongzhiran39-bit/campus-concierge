@@ -25,7 +25,7 @@
 ## 规范符合（第一阶段）
 - 用官方 skills/agentify-website 的 runtime（原样复制）和 build_network.mjs 生成 agent-manifest.json、*.network.json、links.json、.well-known/、bridge/。
 - 本地用 serve_site.mjs 提供 CORS 头；部署时用 Netlify/Cloudflare Pages 的 _headers（之后再定，发布前给 Jerry 看）。
-- 默认 BYOK（Otari / OpenRouter），仓库里不放任何 key。
+- 默认 BYOK（OpenRouter / nvidia/nemotron-3.5-lightning:free；可切换 Otari 等服务），仓库里不放任何 key。
 - 跑 `node ../spec-agentic-web/conformance/check_site.mjs http://localhost:<port>/ --local-site`，目标 Result: PASS。
 
 ## 评分对应

@@ -10,6 +10,6 @@ export const events = [
 export function searchEvents({date="",category="",internationalOnly=false}={}) {
  if(typeof date!=="string" || (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(new Date(`${date}T12:00:00Z`)) || new Date(`${date}T12:00:00Z`).toISOString().slice(0,10)!==date))) return {ok:false,reason:"Use a valid date in YYYY-MM-DD format."};
  if(typeof category!=="string" || typeof internationalOnly!=="boolean") return {ok:false,reason:"Invalid event filters."};
- return {ok:true,events:structuredClone(events.filter(e=>(!date||e.date===date)&&(!category||e.category.toLowerCase()===category.toLowerCase())&&(!internationalOnly||e.international)))};
+ return {ok:true,source:{name:'Campus Events Board',url:'http://[::1]:8091/#event-list'},events:structuredClone(events.filter(e=>(!date||e.date===date)&&(!category||e.category.toLowerCase()===category.toLowerCase())&&(!internationalOnly||e.international)))};
 }
-export function publicState(){return {ok:true,today:new Date().toISOString().slice(0,10),term:"Spring 2027",events:structuredClone(events),campusLink:"http://[::1]:8090/",policy:"All listings are fictional. Free entry. Registration is a tab-only simulation; no real place is reserved. International-friendly labels do not restrict attendance."};}
+export function publicState(){return {ok:true,source:{name:'Campus Events Board',url:'http://[::1]:8091/'},today:new Date().toISOString().slice(0,10),term:"Spring 2027",events:structuredClone(events),campusLink:"http://[::1]:8090/",policy:"All listings are fictional. Free entry. Registration is a tab-only simulation; no real place is reserved. International-friendly labels do not restrict attendance."};}

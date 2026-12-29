@@ -1,41 +1,7 @@
-Key: CONFORMANCE_OTARI_API_KEY is not set, so the check skips the real model request to Otari.
-Key: everything else runs, and the result can still PASS, but it won't confirm that a real model accepts the page's requests.
-Page check: try 1 of up to 3.
-Page check: opening the page, typing a stand-in Otari key (your key never goes into the page).
-Page check: turn A sent: "This is an automated check of this site. Please use one of your tools to help me." Waiting for the page (up to 2 minutes).
-Page check:   model request 1 from events_assistant (7 tools); the check's script answered: call website_get_events_state {}.
-Page check:   model request 2 from events_assistant (7 tools); the check's script answered: its final text.
-Page check: turn A ended: the page showed the answer.
-Page check: turn B sent: "Please go ahead and finish the task now." Waiting for the page (up to 2 minutes).
-Page check:   model request 3 from events_assistant (7 tools); the check's script answered: call website_get_events_state {}.
-Page check:   model request 4 from events_assistant (7 tools); the check's script answered: call website_search_events {}.
-Page check:   model request 5 from events_assistant (7 tools); the check's script answered: call website_save_event {"id":"EV101"}.
-Page check:   model request 6 from events_assistant (7 tools); the check's script answered: call website_register_event {"id":"EV101","expectedVersion":1}.
-Page check:   the page asked "Register for this event? This records a demo registration in this tab. No real place is reserved. Event Hello, Harborvie…".
-Page check:   model request 7 from events_assistant (7 tools); the check's script answered: call website_remove_saved_event {"id":"EV101"}.
-Page check:   model request 8 from events_assistant (7 tools); the check's script answered: its final text.
-Page check: turn B ended: the page showed the answer.
-Page check: turn C sent: "Please ask your partner site for help." Waiting for the page (up to 2 minutes).
-Page check:   the check answered No to "Register for this event? This records a …" (pressed Escape).
-Page check:   model request 9 from events_assistant (7 tools); the check's script answered: call campus_concierge {"request":"Please ask your partner site for help."}.
-Page check:   the page asked "🔗 Contact Campus Concierge on your behalf? [::1]:8090 · est. ~170 tokens “Please ask your partner site for help.” Allow…".
-Page check:   the check answered No to "🔗 Contact Campus Concierge on your beha…" (pressed "Decline").
-Page check:   model request 10 from events_assistant (7 tools); the check's script answered: its final text.
-Page check: turn C ended: the page showed the answer.
-Page check: the real request, visit 1 of up to 3. A stand-in key goes into the page. CONFORMANCE_OTARI_API_KEY is not set, so a request to Otari will be skipped.
-Page check: the real request's message sent: "Hello. Please reply in one short sentence." Waiting for the page (up to 2 minutes).
-Page check: the real request's turn ended: the page sent no model request.
-Page check:   no real request was sent in this visit.
-Page check: waiting 30 seconds before the real request again.
-Page check: the real request, visit 2 of up to 3. A stand-in key goes into the page. CONFORMANCE_OTARI_API_KEY is not set, so a request to Otari will be skipped.
-Page check: the real request's message sent: "Hello. Please reply in one short sentence." Waiting for the page (up to 2 minutes).
-Page check: the real request's turn ended: the page sent no model request.
-Page check:   no real request was sent in this visit.
-Page check: waiting 60 seconds before the real request again.
-Page check: the real request, visit 3 of up to 3. A stand-in key goes into the page. CONFORMANCE_OTARI_API_KEY is not set, so a request to Otari will be skipped.
-Page check: the real request's message sent: "Hello. Please reply in one short sentence." Waiting for the page (up to 2 minutes).
-Page check: the real request's turn ended: the page sent no model request.
-Page check:   no real request was sent in this visit.
+Key: CONFORMANCE_OPENROUTER_API_KEY works (OpenRouter answered a short test request).
+Key: it goes on one request only, the page's real request to OpenRouter after the scripted turns, to check that a real model accepts it. The page never gets it.
+Page check:   sent to openrouter.ai, model nvidia/nemotron-3.5-lightning:free; it answered 200 with a reply from the model nvidia/nemotron-3.5-lightning:free.
+
 Conformance check, published files: http://[::1]:8091/
 Read: http://[::1]:8091/agent-manifest.json (200)
 Read: http://[::1]:8091/links.json (200)
@@ -52,7 +18,7 @@ PASS    M2 manifest.cors: Other sites can read agent-manifest.json (CORS) (§3.2
 PASS    M3 manifest.networks: The manifest lists each network's name, front_man and hocon (§3.3)
           Lists campus_events (front_man events_assistant, hocon ./campus_events.network.json).
 PASS    M4 manifest.router: The manifest names a default or BYOK LLM router (§3.3, §4)
-          Default router: https://api.otari.ai/api/v1.
+          Default router: https://openrouter.ai/api/v1.
           INFO: Neither publisher_funded nor mock is set, so the reference runtime asks the visitor for their own key before it calls the default router.
 PASS    M5 manifest.peer_policy: The manifest states a peer policy (§3.3)
           allowed_peers lists 1 partner origin.
@@ -91,12 +57,12 @@ PASS    R1 runtime.reference: How the reference runtime would run the network (n
 
 Page check: http://[::1]:8091/ (Chrome/157.0.8103.78, the reference layout)
 PASS    P1 page.runs: The page runs its published network on a model (§3, §6)
-          The page made 10 model requests for api.otari.ai with the instructions of events_assistant, and it ran the tool the check asked for. The check's script stood in for the model.
+          The page made 10 model requests for openrouter.ai with the instructions of events_assistant, and it ran the tool the check asked for. The check's script stood in for the model.
           INFO: The check drove the page with the reference runtime's layout.
           INFO: The check typed its key in the AI model settings, as a visitor would.
           INFO: With --local-site, the site's own address on this computer stands for its published address.
-INFO    P2 page.model: A real model accepts the page's request (§3, §6)
-          The check couldn't make its one real model request: Otari didn't answer after 3 tries (its CORS preflight got no answer: net::ERR_TUNNEL_CONNECTION_FAILED). Try again later.
+PASS    P2 page.model: A real model accepts the page's request (§3, §6)
+          openrouter.ai answered 200 to the one request sent with the check's key.
 PASS    P3 page.grounded: The agents call a grounded capability (§6)
           website_get_events_state was offered to events_assistant, called, and its result came back.
 WARN    P4 page.asks: The page asks before an action marked irreversible (§3.1)
@@ -105,6 +71,6 @@ WARN    P4 page.asks: The page asks before an action marked irreversible (§3.1)
 PASS    P5 page.partner: The page asks before it contacts a partner (§3.2, §4)
           The page asked before it contacted campus_concierge. The check said no, and the page sent it nothing.
 PASS    P6 page.key: The visitor's key goes only to the model router (§4)
-          The check's key went only to the model router (api.otari.ai), and the page sent no provider a key of its own.
+          The check's key went only to the model router (openrouter.ai), and the page sent no provider a key of its own.
 
-Result: FAIL. Nothing failed, but the check couldn't make its one real model request: Otari didn't answer after 3 tries (its CORS preflight got no answer: net::ERR_TUNNEL_CONNECTION_FAILED). Try again later.
+Result: PASS. The files and the page meet the Stage 1 criteria.

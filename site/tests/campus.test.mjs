@@ -17,8 +17,8 @@ test('course filters handle credits, prerequisites, format, text and conflicts w
  assert.equal(page.checkPrerequisites({id:'unknown'}).ok,false);
  assert.deepEqual(page.getState(),before);
  // Back-to-back classes are allowed; an asynchronous course never overlaps.
- assert.equal(overlaps(courses[0],{days:['Mon'],start:'11:15',end:'12:00'}),false);
- assert.equal(overlaps(courses[0],courses[5]),false);
+ assert.equal(overlaps(courses.find(c=>c.id==='CS201'),{days:['Mon'],start:'11:15',end:'12:00'}),false);
+ assert.equal(overlaps(courses.find(c=>c.id==='CS201'),courses[5]),false);
 });
 test('dining uses date, closed weekends, dietary labels and allergens, without mutation',()=>{
  const page=new CampusPage();const before=page.getState();
@@ -52,8 +52,29 @@ test('locking rejects empty, stale, conflict and missing-prerequisite drafts, th
  // The service still enforces the 18-credit boundary for future catalog changes.
 });
 test('campus bridge exposes public data to the exact partner, never tab state or writes',()=>{
- const shared=[];registerShared({register:d=>shared.push(d)});assert.equal(shared.length,1);
- const d=shared[0];assert.equal(d.effect,'read');assert.deepEqual(d.callerOrigins,['http://[::1]:8091']);
+ const shared=[];registerShared({register:d=>shared.push(d)});assert.equal(shared.length,2);
+ const d=shared.find(d=>d.name==='get_campus_state');assert.equal(d.effect,'read');assert.deepEqual(d.callerOrigins,['http://[::1]:8091']);
  const data=d.execute();for(const key of ['plan','completed','version','locked'])assert.equal(Object.hasOwn(data,key),false);
  assert.equal(data.courses.length,6);assert.equal(data.eventsLink,'http://[::1]:8091/');
+});
+
+test('combined public day context returns dining, class overlaps and sources without tab state',()=>{
+ const page=new CampusPage();page.addCourseToPlan({id:'ART110'});const before=page.getState();
+ const result=page.getFirstWeekContext({date:'2027-01-27',start:'10:45',end:'12:00',diet:'Vegetarian'});
+ assert.equal(result.source.url,'http://[::1]:8090/');
+ assert.deepEqual(result.courses.filter(c=>c.overlapsEvent).map(c=>c.id),['CS201','ENV120']);
+ assert(result.dining.venues.every(v=>v.menu.every(m=>m.tags.includes('Vegetarian'))));
+ assert.equal(page.getFirstWeekContext({date:'2027-01-22'}).courses.length,0);
+ assert.equal(page.getFirstWeekContext({date:'2027-01-23'}).dining.venues.length,1);
+ for(const args of [{date:'2027-02-30'},{date:'2027-01-27',start:'15:00'},{date:'2027-01-27',start:'18:00',end:'10:00'}])assert.equal(page.getFirstWeekContext(args).ok,false);
+ const actions=[];registerShared({register:d=>actions.push(d)});const shared=actions.find(a=>a.name==='get_first_week_context');
+ assert.equal(shared.effect,'read');assert.deepEqual(shared.callerOrigins,['http://[::1]:8091']);
+ const data=shared.execute({date:'2027-01-27'});for(const key of ['plan','completed','locked','version'])assert.equal(Object.hasOwn(data,key),false);
+ data.courses[0].title='modified';assert.notEqual(shared.execute({date:'2027-01-27'}).courses[0].title,'modified');
+ assert.deepEqual(page.getState(),before);
+});
+test('plan calendar exports only scheduled courses for the explicit sample week without locking',()=>{
+ const page=new CampusPage();page.addCourseToPlan({id:'ART110'});page.addCourseToPlan({id:'HIS130'});const before=page.getState();
+ const text=page.exportCalendar();assert.equal((text.match(/BEGIN:VEVENT/g)||[]).length,2);
+ assert.match(text,/DTSTART:20270126T140000/);assert.match(text,/DTEND:20270128T151500/);assert(!text.includes('RRULE'));assert(!text.includes('HIS130'));assert.deepEqual(page.getState(),before);
 });

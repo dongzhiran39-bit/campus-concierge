@@ -10,6 +10,7 @@
         "agentified-website"
       ],
       "sample_queries": [
+        "Find Global Table and ask Campus Concierge for vegetarian dining and classes around it.",
         "Which events are international-friendly?",
         "Find Culture events on 2027-01-27.",
         "Save the Coast & Campus Walk for later.",
@@ -20,9 +21,9 @@
     }
   ],
   "llm_router": {
-    "base_url": "https://api.otari.ai/api/v1",
+    "base_url": "https://openrouter.ai/api/v1",
     "mock": false,
-    "byok_router": "https://api.otari.ai/api/v1"
+    "byok_router": "https://openrouter.ai/api/v1"
   },
   "allowed_peers": [
     "http://[::1]:8090"

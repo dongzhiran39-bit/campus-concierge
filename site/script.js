@@ -1,10 +1,12 @@
+import {getDiningMenu,getFirstWeekContext} from './public-context.js';
+import {downloadCalendar,calendarText} from './calendar.js';
 import {courses,dates,dining,guides,term} from './data.js';
 const clone = value => structuredClone(value);
 const fail = reason => ({ok:false,reason});
 export const overlaps = (a,b) => a.days.some(d=>b.days.includes(d)) && a.start < b.end && b.start < a.end;
 export class CampusPage {
  constructor(render=()=>{}){this.plan=[];this.version=0;this.locked=false;this.completed=[];this.onRender=render;}
- getState(){return clone({ok:true,today:new Date().toISOString().slice(0,10),term,courses,dates,dining,guides,plan:this.plan,version:this.version,locked:this.locked,completed:this.completed,credits:this.selected().reduce((n,c)=>n+c.credits,0),conflicts:this.conflicts(),eventsLink:'http://[::1]:8091/',policy:'Fictional planning sandbox. State lasts only in this tab until reload. Locking is not university enrollment. Maximum 18 credits; resolve conflicts and prerequisites before locking.'});}
+ getState(){return clone({ok:true,source:{name:'Campus Concierge',url:'http://[::1]:8090/'},today:new Date().toISOString().slice(0,10),term,courses,dates,dining,guides,plan:this.plan,version:this.version,locked:this.locked,completed:this.completed,credits:this.selected().reduce((n,c)=>n+c.credits,0),conflicts:this.conflicts(),eventsLink:'http://[::1]:8091/',policy:'Fictional planning sandbox. State lasts only in this tab until reload. Locking is not university enrollment. Maximum 18 credits; resolve conflicts and prerequisites before locking.'});}
  selected(){return courses.filter(c=>this.plan.includes(c.id));}
  conflicts(){return this.selected().flatMap((a,i,all)=>all.slice(i+1).filter(b=>overlaps(a,b)).map(b=>`${a.id} overlaps ${b.id}`));}
  searchCourses({query='',credits=null,mode='',category='',avoidCourseId=''}={}){
@@ -13,7 +15,10 @@ export class CampusPage {
   return {ok:true,courses:clone(courses.filter(c=>(!query||`${c.id} ${c.title} ${c.description}`.toLowerCase().includes(query.toLowerCase()))&&(!credits||c.credits===credits)&&(!mode||c.mode===mode)&&(!category||c.category===category)&&(!avoid||c.id!==avoid.id&&!overlaps(c,avoid))))};
  }
  checkPrerequisites({id,completed=this.completed}={}){const course=courses.find(c=>c.id===id);if(!course)return fail('Unknown course.');if(!Array.isArray(completed)||completed.some(c=>!['CS101','MATH101'].includes(c)))return fail('Choose valid completed courses: CS101 or MATH101.');const missing=course.prerequisites.filter(p=>!completed.includes(p));return {ok:true,id,required:clone(course.prerequisites),completed:clone(completed),missing,eligible:!missing.length};}
- getDiningMenu({diet='',date=new Date().toISOString().slice(0,10)}={}){const parsed=new Date(`${date}T12:00:00Z`);if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||isNaN(parsed)||parsed.toISOString().slice(0,10)!==date)return fail('Use a valid date in YYYY-MM-DD format.');if(!['','Vegetarian','Vegan','Halal'].includes(diet))return fail('Unknown dietary label.');const weekend=[0,6].includes(parsed.getUTCDay());return {ok:true,date,basis:'UTC date; recurring fictional weekly menu. Shared kitchens: ask staff about cross-contact.',venues:clone(dining.filter(v=>!weekend||v.name!=='Cedar Café').map(v=>({...v,menu:v.menu.filter(m=>!diet||m.tags.includes(diet))}))) };}
+ getDiningMenu(args){return getDiningMenu(args);}
+ getFirstWeekContext(args){return getFirstWeekContext(args);}
+ exportCalendar(){const selected=this.selected();return calendarText(selected.flatMap(c=>c.days.map(day=>({id:`${c.id}-${day}`,title:`${c.id} · ${c.title}`,date:`2027-01-${25+['Mon','Tue','Wed','Thu','Fri'].indexOf(day)}`,start:c.start,end:c.end,location:c.location,description:'Fictional sample teaching week only, January 25–29. Not enrollment.'}))));}
+
  setCompleted(completed){if(this.locked)return fail('The plan is locked for this tab.');if(!Array.isArray(completed)||completed.some(c=>!['CS101','MATH101'].includes(c)))return fail('Invalid completed courses.');this.completed=[...new Set(completed)];this.version++;this.onRender();return this.getState();}
  addCourseToPlan({id}={}){if(this.locked)return fail('The plan is locked for this tab.');if(!courses.some(c=>c.id===id))return fail('Unknown course.');if(this.plan.includes(id))return fail('That course is already in the plan.');this.plan.push(id);this.version++;this.onRender();return this.getState();}
  removeCourseFromPlan({id}={}){if(this.locked)return fail('The plan is locked for this tab.');if(!this.plan.includes(id))return fail('That course is not in the plan.');this.plan=this.plan.filter(c=>c!==id);this.version++;this.onRender();return this.getState();}
@@ -26,6 +31,7 @@ function renderPlan(){if(typeof document==='undefined')return;el('page-message')
 function renderCourses(){const result=App.page.searchCourses({query:el('course-query').value,category:el('course-category').value,mode:el('course-mode').value,credits:el('course-credits').value?Number(el('course-credits').value):null,avoidCourseId:el('course-avoid').value});el('course-results').textContent=`${result.courses?.length||0} courses`;el('courses').innerHTML=(result.courses||[]).map(c=>`<article class="card"><div class="card-top"><span>${c.id} / ${c.category.toUpperCase()}</span><span>${c.credits} CREDITS</span></div><h3>${c.title}</h3><p>${c.description}</p><p class="meta">${c.days.length?`${c.days.join(' / ')} · ${c.start}–${c.end}`:'Flexible · asynchronous'}<br>${c.location}</p><p><span class="pill">${c.mode}</span> Prerequisite: ${c.prerequisites.join(', ')||'None'}</p><button class="secondary" data-add="${c.id}">+ Add to plan</button></article>`).join('')||'<p class="empty">No courses match. Try fewer filters.</p>';}
 function message(result){el('page-message').textContent=result.ok?'Plan updated.':result.reason;}
 if(typeof document!=='undefined'){
+ el('export-plan').addEventListener('click',()=>{if(!App.page.selected().some(c=>c.days.length)){message({ok:false,reason:'Add a scheduled course first. Asynchronous courses have no calendar slot.'});return;}downloadCalendar(App.page.exportCalendar(),'campus-sample-week.ics');});
  renderPlan();
  // DOM defaults are explicit so both real browsers and the skill's Node DOM stand-in use them.
  for(const id of ['course-query','course-category','course-mode','course-credits','course-avoid'])el(id).value='';

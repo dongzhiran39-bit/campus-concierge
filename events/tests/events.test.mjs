@@ -38,3 +38,9 @@ test('events bridge shares only public read actions with the exact campus origin
  const shared=[];registerShared({register:d=>shared.push(d)});assert.deepEqual(shared.map(d=>d.name),['get_events_state','search_events']);
  for(const d of shared){assert.equal(d.effect,'read');assert.equal(d.availability,'bridge');assert.deepEqual(d.callerOrigins,['http://[::1]:8090']);const result=d.execute({});for(const key of ['saved','registrations','version'])assert.equal(Object.hasOwn(result,key),false);assert.equal(result.events.length,6);}
 });
+
+test('event calendar contains exact public event times and does not register or save',()=>{
+ const page=new EventsPage();const before=page.getState();const result=page.exportCalendar({id:'EV103'});
+ assert.equal(result.ok,true);assert.match(result.calendar,/DTSTART:20270127T180000/);assert.match(result.calendar,/DTEND:20270127T193000/);assert.match(result.calendar,/SUMMARY:Global Table/);
+ assert.equal(page.exportCalendar({id:'bad'}).ok,false);assert.deepEqual(page.getState(),before);
+});

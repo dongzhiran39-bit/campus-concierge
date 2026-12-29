@@ -1,8 +1,9 @@
 // All records are fictional; public information for the Spring 2027 planning sandbox.
 export const term = "Spring 2027";
 export const courses = [
- {id:"CS201",title:"Data Structures",credits:3,prerequisites:["CS101"],days:["Mon","Wed"],start:"10:00",end:"11:15",mode:"In person",location:"Cedar Hall 204",category:"Core",description:"Build practical tools for organizing and exploring data."},
+ // Begin with a prerequisite-free starter; clients may use the first listing as an example.
  {id:"ART110",title:"Creative Studio",credits:3,prerequisites:[],days:["Tue","Thu"],start:"14:00",end:"15:15",mode:"In person",location:"Arts Studio 2",category:"Elective",description:"Experiment with visual storytelling, materials and collaborative making."},
+ {id:"CS201",title:"Data Structures",credits:3,prerequisites:["CS101"],days:["Mon","Wed"],start:"10:00",end:"11:15",mode:"In person",location:"Cedar Hall 204",category:"Core",description:"Build practical tools for organizing and exploring data."},
  {id:"ENV120",title:"Coastal Futures",credits:3,prerequisites:[],days:["Mon","Wed"],start:"10:30",end:"11:45",mode:"Hybrid",location:"Marine Lab 101 + online",category:"Elective",description:"Explore the changing relationship between coastal communities and nature."},
  {id:"COM140",title:"Intercultural Communication",credits:3,prerequisites:[],days:["Tue","Thu"],start:"09:00",end:"10:15",mode:"In person",location:"Harbor Hall 108",category:"Elective",description:"Practice listening and communicating across cultures and contexts."},
  {id:"MATH210",title:"Applied Statistics",credits:4,prerequisites:["MATH101"],days:["Mon","Wed","Fri"],start:"13:00",end:"14:10",mode:"Hybrid",location:"Cedar Hall 110 + online",category:"Core",description:"Turn observations into evidence with statistical models and inference."},

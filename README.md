@@ -1,163 +1,114 @@
 # Campus Concierge
 
-Two static, English-language student-life websites for **Harborview University**, a fictional university. They work with ordinary page controls and optionally with browser-run Open Agentic Web assistants. No build dependencies, account, backend, personal details or AI key are needed for the page controls.
+Two connected, browser-run assistants help newcomers to fictional **Harborview University** plan classes, meals and campus connections. Built for the Cognizant Open Agentic Web Challenge, with English interfaces, public manifests and strict bring-your-own-key inference. There is no application backend, account requirement or bundled AI key.
 
-- `site/`: six-course catalog, search and schedule filters, prerequisite explanations, a semester draft with credits, weekly timetable and conflict detection, key dates, dining menus with dietary/allergen labels, and campus service guides.
-- `events/`: six public event listings, date/category/international-friendly filters, saved events and confirmed demo registrations.
-
-All catalog records and policies are fictional. The sample season is **Spring 2027**. Plans, prerequisite checkboxes, saved events and registrations live in the current tab's memory and reset on reload. Locking a plan does not enroll a student; registering does not reserve a real place. No personal information is collected by application forms. The optional assistant sends chat messages and the page information it reads to the visitor's chosen LLM provider.
+**Campus Concierge** (`site/`) offers course filters, prerequisite explanations, a semester draft, weekly timetable, conflict checks, dietary menus, key dates and arrival guides. **Campus Events Board** (`events/`) offers event discovery, saved events and confirmed demo registration. Ordinary page controls work without AI. All records are fictional Spring 2027 examples; locking a plan does not enroll anyone and registration does not reserve a real place.
 
 ## Run locally
 
-Requires Node.js 22+; Chrome is needed for browser conformance and screenshots. No `npm install`.
-
-Run these commands in separate terminals from this directory:
+Node.js 22+ is sufficient; no package installation or spec checkout is needed to serve the sites:
 
 ```sh
-node ../spec-agentic-web/skills/agentify-website/scripts/serve_site.mjs site --host ::1 --port 8090
-node ../spec-agentic-web/skills/agentify-website/scripts/serve_site.mjs events --host ::1 --port 8091
+node scripts/serve_local.mjs
 ```
 
-Open [Campus Concierge](http://[::1]:8090/) and [Campus Events Board](http://[::1]:8091/). The skill server supplies the required public-file CORS headers. Opening `index.html` with `file://` does not support ES modules and the agent bridge correctly.
+Open [Campus Concierge](http://[::1]:8090/) and [Campus Events Board](http://[::1]:8091/). The script serves both sites on their default ports, including public-file CORS, JavaScript MIME types and the sandbox worker's CSP. Use HTTP rather than opening `index.html` directly.
 
-Try the page without an assistant: filter electives to 3 credits and avoid CS201, add ART110 and COM140, inspect the timetable, then choose **Review & lock plan**. Adding CS201 and ENV120 demonstrates a time conflict. CS201 requires the self-declared CS101 checkbox before locking. On Events, filter Culture / 2027-01-27, save an event and choose **Register**. Both irreversible operations show the actual details; declining or Escape changes nothing. A stale version is checked again when the operation executes.
+Drafts, prerequisite declarations, saved events and demo registrations reset on reload. Export a course draft's **sample week (January 25–29)** or any event as `.ics` to keep a calendar copy without a model call. Exports use floating campus local times, exclude asynchronous classes and do not enroll, register or lock anything.
 
-For the optional assistant, expand **AI model settings** and provide your own Otari or OpenRouter configuration in the page. The default is hosted Otari with `alibaba/qwen3.8-flash`. The provider must support browser CORS. No key is included in the repository. No real-model requests were made during implementation.
+## Set up your own model
 
-The unmodified runtime stores provider configuration and may store keys in browser storage and, on loopback hosts, a cookie. Both example URLs above use `[::1]`, so a cookie can be visible across their ports. Use a low-limit test key, delete the saved setup after testing and close the tabs. To isolate local key cookies, use different hostnames and update **all** peer URLs, page links, bridge callers and tests consistently before trying that configuration.
+The assistant appears before the catalog, with a setup panel and clickable suggested prompts. Suggestions fill the chat input and focus it; only Send submits them.
 
-## Agent networks and actions
+1. Open **AI model settings** below the chat.
+2. Choose OpenRouter with base URL `https://openrouter.ai/api/v1`.
+3. Enter your own provider key. For a new OpenRouter setup, the page suggests `nvidia/nemotron-3.5-lightning:free`. **Use recommended free model** fills the same model. Select **Save and start**, or enter another model first.
+4. Review a suggested prompt and send it. The settings also allow other providers, including Otari; change both provider URL and model when switching.
 
-Each site has one front agent: `campus_assistant` or `events_assistant`. Each front agent can call its own registered website actions, the runtime's `render_cruse` presentation tool, and the other site's network. A specialist is unnecessary for these small workflows. Shared grounding rules require actual tool results, honest refusals, explicit handling of cancelled/unknown outcomes, and treating partner replies as data.
+A site-owned fetch hook retries OpenRouter `:free` chat requests on HTTP 429, 404, 502, 503 or 504 with at most the other two models among `nvidia/nemotron-3.5-lightning:free`, `particle-ai/particle-1:free` and `google/gemma-4-31b-it:free`. Each fallback must exist in the public model catalog with every pricing value zero (cached for 60 seconds); lookup failure disables fallback. A successful fallback is remembered in page memory for 90 seconds and shown in a status notice. This also covers partner calls in the caller’s browser. Paid models and other providers are never retried. Other free providers may have different data policies. Abort signals stop retries; no keys are logged or stored by the hook.
 
-Network URLs:
+No key is embedded in code, manifests, production bundles or the workflow. Messages and tool results go directly from your browser to your chosen provider, which must support browser CORS. A chat turn can use several requests, especially with a partner. Budget for the free-model allowance of about 50 requests/day; use page controls for routine edits and exports.
 
-- `http://[::1]:8090/campus_concierge`
-- `http://[::1]:8091/campus_events`
+The unmodified runtime can retain configuration and keys in browser storage and a loopback cookie. Clear saved keys on shared devices. The two local ports share a hostname, so a local cookie may cross ports. GitHub Pages paths also share an origin and key-storage boundary. Separate production origins provide stronger isolation; see [HOSTING.md](HOSTING.md).
 
-The page controls and `site-actions.js` call the **same** `App.page` methods in each site's `script.js`:
+## Try both directions
 
-| Site action | Effect | Page method |
-| --- | --- | --- |
-| `get_campus_state` | read | `getState` |
-| `search_courses` | read | `searchCourses` |
-| `check_prerequisites` | read | `checkPrerequisites` |
-| `get_dining_menu` | read | `getDiningMenu` |
-| `add_course_to_plan` | write, undone by removing | `addCourseToPlan` |
-| `remove_course_from_plan` | write, undone by adding | `removeCourseFromPlan` |
-| `submit_plan` | irreversible, confirmed | `submitPlan`, checked by `checkPlan` |
-| `get_events_state` | read | `getState` |
-| `search_events` | read | `searchEvents` |
-| `save_event` | write, undone by removing | `saveEvent` |
-| `remove_saved_event` | write, undone by saving | `removeSavedEvent` |
-| `register_event` | irreversible, confirmed | `registerEvent`, checked by `checkRegistration` |
+- **Concierge → Events:** “Ask Campus Events for Global Table on 2027-01-27, then find vegetarian dining and classes around it.” Approve the partner card on separate origins. Events supplies its public listing; Concierge's single `get_first_week_context` read bundles that day's classes, event-time overlaps, dietary menus, key dates and arrival essentials. It reads the public catalog, not your selected plan, and makes no edits.
+- **Events → Concierge:** “Find Global Table and ask Campus Concierge for vegetarian dining and classes around it.” The Events assistant passes only the public date/time and dietary criteria. Concierge can return the combined context through its read-only bridge. Replies should cite and link both owning sites.
+- **Confirmed local action:** “Add ART110 and COM140 to my draft, then review and lock it.” Inspect the actual courses and credits in the browser dialog; Cancel or Escape changes nothing. A stale, empty, conflicting, over-18-credit or prerequisite-incomplete draft remains blocked.
+- **Without AI:** filter 3-credit electives avoiding CS201, add ART110 and COM140, inspect the timetable, export the sample week, and review the lock dialog. On Events, save Global Table, export its calendar entry and review a demo registration.
 
-The model sees these as `website_<action>`. Irreversible calls require a fresh `expectedVersion`. The browser asks for confirmation with readable details; each operation repeats its read-only check before mutation. No assistant action can silently change the prerequisite checkboxes. A plan may contain conflicts while drafting; locking requires a nonempty plan, at most 18 credits, no conflicts and completed prerequisites. The current catalog's only selection above 18 credits also has a conflict, which is refused first.
+Each site runs one front agent. Simple requests do not go through specialists. Short Markdown replies and the bundled day-context read reduce unnecessary calls. Partner calls are limited by the runtime, and reciprocal calls in the same chain are stopped to avoid loops. Declined or failed partner calls must be reported honestly.
 
-The assistants can compose draft plans by finding and adding courses. They decline real enrollment, payments, legal/immigration advice, personal account access and ticket purchases. Menus recur weekly; dining dates and the current-day boundary use UTC. Course and event meeting times are fictional campus local times. Events are refused once their calendar date has passed; update `data.js` and sample queries for a later season.
+## How the open network works
 
-## Linked sites
+```mermaid
+flowchart LR
+  V[Visitor browser + own provider key] --> C[Concierge front agent]
+  V --> E[Events front agent]
+  C --> CA[Local page actions: catalog + draft]
+  E --> EA[Local page actions: events + saved list]
+  C -->|public request after consent| EB[Events read-only bridge]
+  E -->|public request after consent| CB[Concierge read-only bridge]
+  C --> L[Visitor-selected LLM provider]
+  E --> L
+```
 
-`peer_policy.mode` stays `closed`. Main-site `allowed_peers` is `["http://[::1]:8091"]`; Events uses `["http://[::1]:8090"]`. Both `.hocon` files contain the full partner URL in `tools` and a human-readable `link_labels` entry. Calls in either direction run the partner's network in the visitor's browser, using the visitor's model/key after consent.
+Consent is shown before contacting a separate-origin partner. The supplied runtime skips this card for same-origin partners, including the two GitHub Pages paths. Each browser runs the partner network locally using the caller's model configuration; this is not a remote agent server.
 
-The partner consent card names the site/host and previews the first 140 characters of the request. Instructions require short requests containing only public query criteria such as date/category, never names, emails, phone numbers or codes. The runtime does not itself filter request text; the visitor should inspect the preview. **Always allow** covers that host until reload. A partner call costs more than the card's token estimate; the runtime permits at most four partner calls per message and one per partner. Reciprocal calls in the same chain are skipped to avoid loops.
+| File | Purpose |
+| --- | --- |
+| `agent-manifest.json` | Public entry point: network name/front agent, router defaults, closed peer allowlist, actions, linking and deployment declarations. |
+| `campus_concierge.hocon` / `campus_events.hocon` | Authored network configuration: model, lean prompts, named partner tools and allowed website actions. |
+| `*.network.json` | Official builder's resolved, data-only network consumed by the browser. |
+| `.well-known/nsdeploy.json`, `.well-known/nsdeploy-agent.json` | Generated public discovery documents. |
+| `bridge/action-bridge.html`, `bridge/agent-manifest.json` | Generated iframe bridge host and its manifest. |
+| `bridge/bridge-actions.js` | Authored public reads restricted to the exact partner origin. Imports public data only. |
+| `site-actions.js` | Adapts local assistant tools to the same page methods used by ordinary controls. |
+| `links.json`, `agent-mcp.json` | Browser-local linking map and explicit declaration that this static bundle has no public MCP facade. |
 
-Only these reads are shared, restricted to the exact partner origin in each `bridge/bridge-actions.js`:
+Concierge shares its public catalog, dates, menus, guides and combined day context. Events shares public listings and searches. Neither bridge exposes drafts, prerequisite declarations, saved events, registrations, versions or writes. Requests must contain only short public criteria, never personal details. Visible transparency sections on both pages link to all public manifests.
 
-| Bridge | Shared reads | Excluded |
-| --- | --- | --- |
-| Campus Concierge | `get_campus_state`: public catalog, dates, dining, guides, partner link | Plans, completed courses, versions, locking and writes |
-| Campus Events Board | `get_events_state`, `search_events`: public listings, filters, policies and partner link | Saved events, registrations, versions and writes |
-
-Bridge modules import only public `data.js`, never the page module. A partner cannot register for an event or modify a plan. It returns public facts and links to the owning page for those operations. An unlisted caller can discover the network but receives no site actions. This intentionally uses exact origins rather than sharing reads with every origin.
-
-Before public hosting, replace **every local peer address** with the actual HTTPS origin and network URL: the `.hocon` `tools` and `link_labels` keys, manifest `allowed_peers`, bridge `callerOrigins`, public links in `index.html`, `data.js`, and the campus bridge's `eventsLink`. Update the instructions' partner tool name if its URL path changes, update tests, rebuild, then run `check_partner.mjs` against the real URLs. Do not publish with loopback addresses.
+Reversible add/remove and save/remove tools update local state immediately. Irreversible plan locking and registration require a fresh version and a separate browser confirmation; execution repeats validation. The runtime's consent card previews only the first 140 characters of a partner request, so prompts instruct agents to keep requests short. This is a demonstration of public collaboration, not a university enrollment system.
 
 ## Build and test
 
-`runtime/` is copied byte-for-byte from `../spec-agentic-web/skills/agentify-website/runtime/` into both sites. Do not edit it. Author `.hocon` and `agent-manifest.json`; generate the network, discovery and bridge-host files with the official builder:
+Development builds and tests use the official, read-only sibling checkout `../spec-agentic-web`. The pinned CI builder revision is `c1083748806d7c1d84fea06e85142630c39f73cb` from [cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web). Both vendored `runtime/` directories stay unmodified.
 
 ```sh
 node ../spec-agentic-web/skills/agentify-website/scripts/build_network.mjs site/campus_concierge.hocon --manifest site/agent-manifest.json
 node ../spec-agentic-web/skills/agentify-website/scripts/build_network.mjs events/campus_events.hocon --manifest events/agent-manifest.json
+node --test 'site/tests/*.test.mjs' 'events/tests/*.test.mjs' 'scripts/tests/*.test.mjs'
 ```
 
-Add `--check` to each command to check for stale generated files without writing. Do not hand-edit `*.network.json`, `agent-mcp.json`, `.well-known/*`, `bridge/action-bridge.html` or `bridge/agent-manifest.json`. `links.json` is the authored empty browser-local linking map, following the skill template.
+Add `--check` to either builder command to verify generated-file freshness. `CAMPUS_SPEC_ROOT` can point hosting tests/builds at another reviewed spec checkout. Do not hand-edit generated network, discovery or bridge-host files.
 
-Application tests adapt the skill's Node templates and scripted model; they use the real runtime without a key:
+The tests cover action parity, schema validation, conflicts, prerequisite checks, stale versions, cancellation and dialog details, public-only bridges, the combined context, calendar encoding, suggested prompts, OpenRouter defaults, production URL rewriting and static response headers. Hosting tests build both variants and compare every vendored runtime file byte for byte. The official checker's argument sampler is also exercised against a valid prerequisite-free starter draft without bypassing any lock checks.
 
-```sh
-node --test 'site/tests/*.test.mjs' 'events/tests/*.test.mjs'
-# These also expose full per-assertion output if sandboxed child-process IPC is unavailable:
-node site/tests/agentified.test.mjs
-node site/tests/campus.test.mjs
-node events/tests/agentified.test.mjs
-node events/tests/events.test.mjs
-```
+With both local servers running, `bash scripts/check_local.sh` runs scripted conformance, partner checks and screenshot capture. Scripted checks are not live-model judging evidence. Follow [HOSTING.md](HOSTING.md) for full live checks with your own OpenRouter key outside the repository.
 
-Official skill tests used:
+### Recorded results
 
-```sh
-node ../spec-agentic-web/tests/skills/agentify-website/runtime/hocon.test.mjs
-node ../spec-agentic-web/tests/skills/agentify-website/runtime/kernel.test.mjs
-node ../spec-agentic-web/tests/skills/agentify-website/runtime/runner-toolbox.test.mjs
-node ../spec-agentic-web/tests/skills/agentify-website/scripts/build_network.test.mjs
-```
+Both local sites passed the official conformance checker with a real free OpenRouter response, and live browser conversations succeeded in both directions. See [verification](verification/README.md) for the results and the local adjustments used because the checker's key preflight uses a paid model and the test machine uses synthetic DNS.
 
-With both servers running:
+## Screenshots
 
-```sh
-node ../spec-agentic-web/skills/agentify-website/scripts/check_partner.mjs 'http://[::1]:8091/campus_events' --origin 'http://[::1]:8090'
-node ../spec-agentic-web/skills/agentify-website/scripts/check_partner.mjs 'http://[::1]:8090/campus_concierge' --origin 'http://[::1]:8091'
-# Also check each network without --origin to inspect access for an arbitrary caller.
-node ../spec-agentic-web/conformance/check_site.mjs 'http://[::1]:8090/' --local-site > .hack/conformance_site.txt 2>&1
-node ../spec-agentic-web/conformance/check_site.mjs 'http://[::1]:8091/' --local-site > .hack/conformance_events.txt 2>&1
-google-chrome --headless --disable-gpu --screenshot=screenshots/site-home.png --window-size=1280,900 'http://[::1]:8090/'
-google-chrome --headless --disable-gpu --screenshot=screenshots/events-home.png --window-size=1280,900 'http://[::1]:8091/'
-```
+![Campus Concierge](screenshots/site-top.png)
 
-`bash scripts/check_local.sh` automates the local build checks, application tests, both partner checks, both conformance checks and desktop/mobile screenshots after the two servers have been started. It uses a fresh writable Chrome profile under `/tmp`, keeps Chrome's sandbox enabled and collects outputs under `.hack/`. No key is needed for scripted conformance; without a key the real model request is skipped.
+![Campus Events Board](screenshots/events-top.png)
 
-Results from this implementation session:
+![Live: Campus Concierge asks Campus Events Board](screenshots/live-concierge-to-events.png)
 
-| Check | Result |
-| --- | --- |
-| Both network builds and `--check` | Passed; no warnings, generated files current |
-| Application integration / action tests | **48 passed**: 19 + 5 for each site |
-| Official HOCON / kernel / toolbox tests | **20 passed**: 2 + 8 + 10 |
-| Runtime directory comparison | Both identical to the skill runtime |
-| Official build regression suite | Blocked by sandbox `spawnSync ... EPERM`; 39 of 43 assertions failed because child stdout/stderr could not be captured, 4 passed |
-| Local servers | Blocked: `listen EPERM` on `::1:8090` and `::1:8091` |
-| Full conformance | **Not verified**: both commands stopped at `uv_interface_addresses` permission error; actual output is saved in the requested `.hack/conformance_*.txt` files |
-| Headless screenshots | **Pending**: Chrome could not create its default headless profile; no PNGs claimed |
-| Real-model chat / consented cross-site request | Not tested; no key supplied and local listeners blocked |
+![Live: Campus Events Board asks Campus Concierge](screenshots/live-events-to-concierge.png)
 
-Sandbox escalation attempts returned `approval request failed`. **There is no `Result: PASS` evidence yet.** Run the local script in an environment that permits network-interface inspection, localhost listeners, child-process IPC and Chrome. Test logs and details are in `.hack/CHANGES.md`. The page's responsive layout and browser behavior still need visual confirmation there.
+Also available: [consent card](screenshots/live-consent.png), [course catalog](screenshots/site-catalog.png), and [mobile view](screenshots/site-mobile.png).
 
-## Static hosting headers
+## Submission drafts
 
-No deployment was performed. Each site already includes a `_headers` file for Netlify / compatible static hosts. In `site/`, serve the following with `Access-Control-Allow-Origin: *`:
+[Devpost description](DEVPOST.md) and [video script](VIDEO_SCRIPT.md). The video must be narrated by the entrant.
 
-```text
-/agent-manifest.json
-/campus_concierge.network.json
-/links.json
-/agent-mcp.json
-/.well-known/nsdeploy.json
-/.well-known/nsdeploy-agent.json
-```
+## Hosting and license
 
-In `events/`, replace `/campus_concierge.network.json` with `/campus_events.network.json`. Serve JSON with a JSON content type and scripts as JavaScript. Both sites also need:
+[HOSTING.md](HOSTING.md) covers production builds, the optional GitHub Pages build, recommended separate-origin hosting, headers and final verification. Nothing should be deployed before Jerry reviews it. Keep both sites online at least **January 11–18, 2027, inclusive**.
 
-```text
-/runtime/sandbox-worker.js
-  Content-Security-Policy: default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'
-```
-
-Permit framing of `/bridge/`: no `X-Frame-Options` or restrictive `frame-ancestors` there. It needs no CORS header. If you add a site-wide CSP, allow the real partner origin in `connect-src` and `frame-src`, and allow the selected provider connections. Prefix all `_headers` paths when deploying under a subpath. Use HTTPS. Do not apply public-file CORS rules to future private business endpoints.
-
-Once hosted and checked, the site may be submitted to the upstream `spec-agentic-web/docs/agentic_websites.md` directory. Nothing has been registered or submitted.
-
-## Runtime limits
-
-This is the skill's supplied browser runtime, with the skill's patches to nsdeploy. Reversible `write` tools run immediately without a dialog; this is a known upstream limitation relative to the specification's action consent requirements, so a model following malicious partner text could alter reversible page state. Irreversible actions are confirmed. Only explicitly shared bridge reads are available across origins; this implementation shares no writes. An accepted partner that never answers can leave chat waiting until reload. The consent card omits request text after 140 characters and displays the host without its scheme. A host/subpath mismatch can produce an extra consent card or a skipped/repeated network call. Network instructions are public. There is no production MCP service; `agent-mcp.json` explicitly declares the static facade unavailable.
+Application code is [MIT licensed](LICENSE). The vendored runtime retains its Apache-2.0 license and notices.
