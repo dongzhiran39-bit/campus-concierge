@@ -2,6 +2,8 @@
 
 **Review all public content with Jerry before publishing or deploying it.** No hosting account, repository push, deployment, registration or secret is created by these scripts. Keep both reviewed sites publicly reachable on a free plan at least **2027-01-11 through 2027-01-18 inclusive**. Publish ahead of January 11, leave them up after January 18, and check both URLs daily during judging. Do not enable a trial that later requires payment or remove the projects during that window. Provider inference quotas are separate from static hosting.
 
+Current Netlify Free deployment: [Campus Concierge](https://harborview-campus-concierge-2027.netlify.app/) and [Campus Events Board](https://harborview-campus-events-2027.netlify.app/). Site IDs are recorded in [verification/netlify-deployment.json](verification/netlify-deployment.json). Netlify may create new projects as private; production must be made public after approval. Preview deployments can remain private.
+
 ## Build reproducibly
 
 Use Node.js 22+ and the official spec checkout at `../spec-agentic-web`. CI pins the builder to `c1083748806d7c1d84fea06e85142630c39f73cb` from [cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web). For matching output, use a checkout at that revision; `--spec-root PATH` (or `CAMPUS_SPEC_ROOT`) selects another reviewed checkout. There is no install step, provider connection or deployment in a build.

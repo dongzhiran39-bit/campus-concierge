@@ -1,0 +1,16 @@
+{
+  "provider": "Netlify",
+  "plan": "Free",
+  "deployed": "2026-12-29",
+  "keepOnlineThrough": "2027-01-18",
+  "campus": {
+    "name": "harborview-campus-concierge-2027",
+    "siteId": "5fe06ac5-c0b8-477b-9105-a7b753ce88c1",
+    "url": "https://harborview-campus-concierge-2027.netlify.app/"
+  },
+  "events": {
+    "name": "harborview-campus-events-2027",
+    "siteId": "9a4af70d-f697-470c-812f-a7a1290b6579",
+    "url": "https://harborview-campus-events-2027.netlify.app/"
+  }
+}

@@ -89,7 +89,9 @@ With both local servers running, `bash scripts/check_local.sh` runs scripted con
 
 ### Recorded results
 
-Both local sites passed the official conformance checker with a real free OpenRouter response, and live browser conversations succeeded in both directions. See [verification](verification/README.md) for the results and the local adjustments used because the checker's key preflight uses a paid model and the test machine uses synthetic DNS.
+Live sites: [Campus Concierge](https://harborview-campus-concierge-2027.netlify.app/) and [Campus Events Board](https://harborview-campus-events-2027.netlify.app/).
+
+Both local sites and both Netlify production sites passed the official conformance checker with a real free OpenRouter response, and live browser conversations succeeded in both directions. See [verification](verification/README.md) for the results and the local adjustments used because the checker's key preflight uses a paid model and the test machine uses synthetic DNS.
 
 ## Screenshots
 

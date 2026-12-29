@@ -5,9 +5,9 @@
 **Tagline:** Two connected campus websites help new and international students plan their classes, meals, and first connections.
 
 **Links**
-- Campus Concierge: [PUBLIC_CAMPUS_URL]
-- Campus Events Board: [PUBLIC_EVENTS_URL]
-- Source code: [PUBLIC_REPOSITORY_URL]
+- Campus Concierge: https://harborview-campus-concierge-2027.netlify.app/
+- Campus Events Board: https://harborview-campus-events-2027.netlify.app/
+- Source code: https://github.com/dongzhiran39-bit/campus-concierge
 - Demo video: [PUBLIC_YOUTUBE_URL]
 
 ## Inspiration

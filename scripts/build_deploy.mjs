@@ -25,7 +25,7 @@ for(const [source,network,url,peer] of pairs){
  await cp(path.join(root,source),dest,{recursive:true,filter:file=>!file.split(path.sep).includes('tests')});
  for(const file of await ownFiles(dest)){
   let text=rewrite(await readFile(file,'utf8'));
-  if(file.endsWith('bridge-actions.js'))text=text.replace(/callerOrigins\s*["']?\s*:\s*\[[^\]]*\]/g,`callerOrigins: [${JSON.stringify(peer.origin)}]`);
+  if(file.endsWith('bridge-actions.js'))text=text.replace(/(["']?)callerOrigins\1\s*:\s*\[[^\]]*\]/g,(_match,quote)=>`${quote}callerOrigins${quote}: [${JSON.stringify(peer.origin)}]`);
   await writeFile(file,text);
  }
  const manifestFile=path.join(dest,'agent-manifest.json');const manifest=JSON.parse(await readFile(manifestFile,'utf8'));manifest.allowed_peers=[peer.origin];

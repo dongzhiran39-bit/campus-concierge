@@ -1,0 +1,129 @@
+{
+  "live-concierge-to-events": {
+    "passed": true,
+    "started": "2026-12-29T13:35:18.605Z",
+    "prompt": "Ask Campus Events which Culture events happen on 2027-01-27. Tell me the event time, location, and whether registration is required.",
+    "consentShown": true,
+    "initialModelRequests": 0,
+    "partnerFilesRead": [
+      "/agent-manifest.json",
+      "/campus_events.network.json",
+      "/links.json",
+      "/bridge/action-bridge.html",
+      "/runtime/action-bridge.js",
+      "/runtime/action-transport.js",
+      "/runtime/actions.js",
+      "/runtime/form-actions.js",
+      "/runtime/discovered-actions.js",
+      "/runtime/trusted-types.js",
+      "/runtime/web-crypto.js",
+      "/bridge/agent-manifest.json",
+      "/bridge/bridge-actions.js",
+      "/data.js"
+    ],
+    "requests": [
+      {
+        "model": "nvidia/nemotron-3.5-lightning:free",
+        "status": 200,
+        "toolsCalled": [
+          "campus_events"
+        ],
+        "cost": 0,
+        "toolResults": []
+      },
+      {
+        "model": "nvidia/nemotron-3.5-lightning:free",
+        "status": 200,
+        "toolsCalled": [
+          "website_search_events"
+        ],
+        "cost": 0,
+        "toolResults": []
+      },
+      {
+        "model": "nvidia/nemotron-3.5-lightning:free",
+        "status": 200,
+        "toolsCalled": [],
+        "cost": 0,
+        "toolResults": [
+          "{\"action\":\"https://harborview-campus-events-2027.netlify.app/campus_events#search_events\",\"requestId\":\"99d20fde-2b78-48f0-ac64-120f04372e03:0\",\"status\":\"succeeded\",\"result\":{\"ok\":true,\"source\":{\"name\":\"Campus Events Board\",\"url\":\"https://harborview-campus-events-2027.netlify.app/#event-list\"},\"event"
+        ]
+      },
+      {
+        "model": "nvidia/nemotron-3.5-lightning:free",
+        "status": 200,
+        "toolsCalled": [],
+        "cost": 0,
+        "toolResults": [
+          "{\"cruse\":1,\"text\":\"**Global Table**  \\n- **Date:** 2027‑01‑27  \\n- **Time:** 18:00 – 19:30  \\n- **Location:** Harbor Kitchen  \\n- **Registration:** Required (24 sandbox places available)  \\n\\nSource: Campus Events Board – [event list](https://harborview-campus-events-2027.netlify.app/#event-list)\",\""
+        ]
+      }
+    ],
+    "finalAnswer": "Culture events on 2027‑01‑27\n\nEvent\tTime\tLocation\tRegistration\nGlobal Table\t18:00 – 19:30\tHarbor Kitchen\tRequired (24 sandbox places available)\n\nSource: Campus Events Board – event list",
+    "errors": []
+  },
+  "live-events-to-concierge": {
+    "passed": true,
+    "started": "2026-12-29T13:36:04.247Z",
+    "prompt": "Ask Campus Concierge what prerequisites CS201 has and when the course meets.",
+    "consentShown": true,
+    "initialModelRequests": 0,
+    "partnerFilesRead": [
+      "/agent-manifest.json",
+      "/campus_concierge.network.json",
+      "/links.json",
+      "/bridge/action-bridge.html",
+      "/runtime/action-bridge.js",
+      "/runtime/action-transport.js",
+      "/runtime/actions.js",
+      "/runtime/form-actions.js",
+      "/runtime/discovered-actions.js",
+      "/runtime/web-crypto.js",
+      "/runtime/trusted-types.js",
+      "/bridge/agent-manifest.json",
+      "/bridge/bridge-actions.js",
+      "/public-context.js",
+      "/data.js"
+    ],
+    "requests": [
+      {
+        "model": "nvidia/nemotron-3.5-lightning:free",
+        "status": 200,
+        "toolsCalled": [
+          "campus_concierge"
+        ],
+        "cost": 0,
+        "toolResults": []
+      },
+      {
+        "model": "nvidia/nemotron-3.5-lightning:free",
+        "status": 200,
+        "toolsCalled": [
+          "website_get_campus_state"
+        ],
+        "cost": 0,
+        "toolResults": []
+      },
+      {
+        "model": "nvidia/nemotron-3.5-lightning:free",
+        "status": 200,
+        "toolsCalled": [],
+        "cost": 0,
+        "toolResults": [
+          "{\"action\":\"https://harborview-campus-concierge-2027.netlify.app/campus_concierge#get_campus_state\",\"requestId\":\"ac1afbdb-a2b4-4196-9cdb-ddf81e127e0e:0\",\"status\":\"succeeded\",\"result\":{\"ok\":true,\"source\":{\"name\":\"Campus Concierge\",\"url\":\"https://harborview-campus-concierge-2027.netlify.app/\"},\"today\":"
+        ]
+      },
+      {
+        "model": "nvidia/nemotron-3.5-lightning:free",
+        "status": 200,
+        "toolsCalled": [],
+        "cost": 0,
+        "toolResults": [
+          "{\"cruse\":1,\"text\":\"**CS201 – Data Structures**  \\n\\n- **Prerequisite:** **CS101** (must be completed before enrolling)  \\n- **When it meets:**  \\n  - **Days:** Monday & Wednesday  \\n  - **Time:** 10:00 – 11:15 a.m.  \\n  - **Mode:** In‑person  \\n  - **Location:** Cedar Hall 204  \\n\\n*(Source: Harborv"
+        ]
+      }
+    ],
+    "finalAnswer": "CS201 – Data Structures\n\nPrerequisite: CS101 (must be completed before enrolling)\nWhen it meets:\nDays: Monday & Wednesday\nTime: 10:00 – 11:15 a.m.\nMode: In‑person\nLocation: Cedar Hall 204\n\n(Source: Harborview University course catalog – Spring 2027 term)",
+    "errors": []
+  }
+}

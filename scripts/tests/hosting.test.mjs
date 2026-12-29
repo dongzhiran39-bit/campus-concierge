@@ -19,6 +19,10 @@ for(const target of ['github-pages','separate'])test(`${target} build preserves 
   const manifest=JSON.parse(await readFile(path.join(dir,'agent-manifest.json'),'utf8'));assert.deepEqual(manifest.allowed_peers,[peer]);
   const network=JSON.parse(await readFile(path.resolve(dir,manifest.networks[0].hocon),'utf8'));assert.equal(network.llm_config.model_name,'nvidia/nemotron-3.5-lightning:free');const front=network.tools.find(t=>t.name===manifest.networks[0].front_man);const url=front.tools.find(t=>t.startsWith('https://'));const alias=new URL(url).pathname.slice(1).replace(/[^A-Za-z0-9_]/g,'_').slice(0,60);assert(front.instructions.includes(alias));
   const bridge=await readFile(path.join(dir,'bridge/bridge-actions.js'),'utf8');assert(bridge.includes(peer));for(const match of bridge.matchAll(/callerOrigins\s*["']?\s*:\s*(\[[^\]]*\])/g))assert.deepEqual(JSON.parse(match[1]),[peer]);
+  const {registerActions}=await import(pathToFileURL(path.join(dir,'bridge/bridge-actions.js')).href+'?test='+buildNumber);
+  const shared=[];registerActions({register:definition=>shared.push(definition)});
+  assert(shared.length>0,'production bridge must register actions');
+  for(const action of shared){assert.equal(action.effect,'read');assert.deepEqual(action.callerOrigins,[peer]);}
   for(const file of all){if(file.includes('/runtime/')){const rel=path.relative(path.join(dir,'runtime'),file);assert.deepEqual(await readFile(file),await readFile(path.join(root,source,'runtime',rel)));}else assert(!/(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)/i.test(await readFile(file,'utf8')),file);}
   const headers=await readFile(path.join(dir,'_headers'),'utf8');assert(headers.includes((target==='github-pages'?'/campus-concierge/'+(source==='events'?'events/':''):'/')+'runtime/sandbox-worker.js'));
  }
